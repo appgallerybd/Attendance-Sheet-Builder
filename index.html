@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>উপস্থিতি স্বাক্ষর শীট</title>
+<link href="https://fonts.maateen.me/solaiman-lipi/font.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--bg:#f1f8f4;--card:#fff;--tx:#0d2b20;--mut:#5b7a6d;--ln:#d8ebe1;--g:linear-gradient(135deg,#043d2c,#08805a 60%,#34d399)}
+.dark{--bg:#06140f;--card:#0d221a;--tx:#e5f5ed;--mut:#8fb3a3;--ln:#1c3d30}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:SolaimanLipi,'Noto Sans Bengali',sans-serif;background:var(--bg);color:var(--tx);line-height:1.5;padding-bottom:96px}
+header{background:var(--g);color:#fff;padding:20px 16px 46px;border-radius:0 0 28px 28px;display:flex;justify-content:space-between;align-items:flex-start;position:relative}
+h1{font-size:1.4rem}h2{font-size:1.1rem;margin-bottom:8px}
+main{max-width:860px;margin:-28px auto 0;padding:0 12px;position:relative}
+section{display:none}section.on{display:block;animation:in .25s}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.box{background:var(--card);border:1px solid var(--ln);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 8px 24px #043d2c14}
+input,select,textarea,button{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:10px 12px}
+input,select,textarea{width:100%}input[type=checkbox]{width:20px;height:20px;accent-color:#08805a;flex:none}
+label{display:block;margin-top:8px;color:var(--mut)}
+button{cursor:pointer;display:inline-flex;gap:8px;align-items:center;justify-content:center}button:active{transform:scale(.97)}
+.go,.on>button.on,.chips .on,nav .on{background:var(--g);color:#fff;border-color:transparent}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.big{width:100%;padding:14px;margin-top:10px}
+.num{font-size:2rem;font-weight:700;color:#10a374}.mut{color:var(--mut)}
+.meter{height:8px;border-radius:9px;background:var(--ln);overflow:hidden;margin:6px 0}.meter i{display:block;height:100%;background:var(--g)}
+.row{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--ln);margin:0;color:var(--tx)}.row span{flex:1;min-width:0}.row small{display:block;color:var(--mut)}
+#dots{background:#ffffff26;border:0;color:#fff}#dots circle{fill:currentColor}
+#menu{position:absolute;right:14px;top:66px;z-index:9;display:none;flex-direction:column;background:var(--card);border-radius:16px;box-shadow:0 14px 40px #0005;padding:6px;min-width:220px}
+#menu.open{display:flex}#menu button{border:0;justify-content:flex-start}
+nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:600px;margin:auto;display:flex;gap:6px;padding:6px;z-index:8;background:var(--card);border-radius:22px;box-shadow:0 10px 34px #0004}
+nav button{flex:1;flex-direction:column;gap:2px;border:0;font-size:.9rem}
+dialog{margin:auto;width:min(440px,94vw);border:0;border-radius:20px;padding:16px;background:var(--card);color:var(--tx)}dialog::backdrop{background:#000a}
+#prev{overflow:hidden}
+#stage{position:absolute;left:-9999px;top:0;width:794px}
+.page{width:794px;min-height:1123px;padding:48px;background:#fff;color:#000;line-height:1.45}.page h3,.page p{text-align:center;font-weight:400}
+#prev .page{margin:0 auto 14px;box-shadow:0 2px 14px #0003}
+.tri{display:flex;justify-content:space-between}
+table{width:100%;border-collapse:collapse;table-layout:fixed;margin:8px 0;font-size:14px}td,th{border:1px solid #000;padding:4px;text-align:center;overflow-wrap:anywhere}td{height:38px}
+@media print{@page{size:A4;margin:0}body{padding:0;background:#fff}body>*:not(#stage){display:none!important}#stage{position:static}.page{break-after:page;min-height:0}}
+</style></head><body>
+<header><div><h1>উপস্থিতি স্বাক্ষর শীট</h1><p id="stat"></p></div><button id="dots" aria-label="মেনু"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg></button></header>
+<div id="menu"><button id="theme">ডার্ক / লাইট মোড</button><button data-t="up">ডেটা আপলোড</button><button data-t="mng">ডেটা ম্যানেজমেন্ট</button><button data-t="cfg">শীট সেটিংস</button><button id="bak">ব্যাকআপ ডাউনলোড</button></div>
+<main>
+<section id="sum" class="on"></section>
+<section id="bld"><div class="box"><h2>কাদের নিয়ে শীট</h2><div class="chips" id="modes"></div><div class="chips" id="lv"></div><label>কোড (ঐচ্ছিক, যেমন 101, 110-120)<input id="codes"></label></div>
+<div class="box" id="numbox"><h2>কত জন (খালি = সবাই)</h2><div class="grid" id="counts"></div></div>
+<div class="box" id="manbox"><h2>হাতে বাছাই</h2><input id="q" placeholder="খুঁজুন"><div class="chips" style="margin-top:8px"><button data-p="m">সকল পুরুষ</button><button data-p="f">সকল মহিলা</button><button data-p="v">দৃশ্যমান সব</button><button data-p="0">বাতিল</button></div><div id="list"></div></div></section>
+<section id="exp"><div class="box"><div class="grid"><label>মাস<select id="month"></select></label><label>সাল<input id="year" type="number"></label></div>
+<div class="grid"><button class="go big" id="pdf"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6zM14 2v6h6"/></svg>PDF</button><button class="go big" id="dl"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></svg>ডক্স</button><button class="go big" id="xl"><svg viewBox="0 0 24 24"><path d="M3 3h18v18H3zM3 9h18M3 15h18M9 3v18"/></svg>এক্সেল</button><button class="go big" id="pr"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6z"/></svg>প্রিন্ট</button></div>
+<p id="msg"></p><div id="out"></div></div><div id="prev"></div></section>
+<section id="up"><div class="box"><h2>ডেটা আপলোড</h2><label>স্তর শনাক্ত না হলে<select id="def"></select></label><label>ডক্স ফাইল (ইউনিকোড)<input type="file" id="file" accept=".docx"></label><label>ব্যাকআপ ফেরত আনুন<input type="file" id="res" accept=".json"></label></div></section>
+<section id="mng"><div class="box"><h2>ডেটা ম্যানেজমেন্ট</h2><input id="q2" placeholder="নাম, কোড বা মোবাইল"><div class="chips" style="margin-top:8px"><button class="go" id="add">নতুন যোগ</button><button id="wipe">সব মুছুন</button></div><div id="all"></div></div></section>
+<section id="cfg"><div class="box" id="set"><h2>শীট সেটিংস</h2></div></section>
+</main>
+<nav><button data-t="sum" class="on"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>সামারি</button><button data-t="bld"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>শীট বিল্ডার</button><button data-t="exp"><svg viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 14v7h16v-7"/></svg>এক্সপোর্ট</button></nav>
+<dialog id="ed"><h2>শিক্ষকের তথ্য</h2><div id="ef"></div><div class="chips" style="margin-top:12px"><button class="go" id="ok">সংরক্ষণ</button><button id="del">মুছুন</button><button id="no">বন্ধ</button></div></dialog>
+<div id="stage"></div>
+<script>
+const $=id=>document.getElementById(id);
+const L=['প্রাক-প্রাথমিক শিক্ষা','বয়স্ক কুরআন শিক্ষা','সহজ কুরআন শিক্ষা','কেয়ারটেকার'];
+const M='জানুয়ারি,ফেব্রুয়ারি,মার্চ,এপ্রিল,মে,জুন,জুলাই,আগস্ট,সেপ্টেম্বর,অক্টোবর,নভেম্বর,ডিসেম্বর'.split(',');
+const bn=v=>String(v).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const en=v=>String(v).replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
+const nf=v=>String(v||'').normalize('NFC').trim();
+const has=(t,...w)=>w.some(x=>t.includes(nf(x)));
+const esc=v=>String(v).replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const save=()=>{try{localStorage.setItem('as_data',JSON.stringify(data));localStorage.setItem('as_set',JSON.stringify(S))}catch(e){alert('ব্রাউজারে তথ্য সংরক্ষণ করা যায়নি')}};
+let data=load('as_data',[]);
+let S=Object.assign({head:'নৈতিকতা ও ধর্মীয় মূল্যবোধ উন্নয়নে\nমসজিদ ভিত্তিক শিশু ও গণশিক্ষা কার্যক্রম\nইসলামিক ফাউন্ডেশন\nনড়াইল জেলা কার্যালয়, নড়াইল।\nddifnarail16@gmail.com',upz:'লোহাগড়া',dist:'নড়াইল',title:'{মাস} মাসের শিক্ষক-কেয়ারটেকারদের মাসিক সমন্বয় সভার উপস্থিতির স্বাক্ষর শীট:',l0:L[0],l1:L[1],l2:L[2],care:'কেয়ারটেকারদের উপস্থিতির স্বাক্ষর',brk:'1'},load('as_set',{}));
+
+const F={head:'শিরোনাম (প্রতি লাইন আলাদা)',upz:'উপজেলা',dist:'জেলা',title:'মাসের বাক্য ({মাস} স্থানে মাস ও সাল বসবে)',l0:'১ম টেবিলের স্তর',l1:'২য় টেবিলের স্তর',l2:'৩য় টেবিলের স্তর',care:'৪র্থ টেবিলের শিরোনাম',brk:'প্রতি টেবিল নতুন পাতায়'};
+for(const k in F){const l=document.createElement('label');l.textContent=F[k];
+ const i=document.createElement(k=='head'||k=='title'?'textarea':k=='brk'?'select':'input');
+ if(k=='brk')i.innerHTML='<option value="1">হ্যাঁ</option><option value="0">না</option>';
+ if(k=='head')i.rows=6;i.value=S[k];i.oninput=()=>{S[k]=i.value;save()};l.append(i);$('set').append(l)}
+const level=t=>has(t,'শিক্ষক-কেয়ার')?null:has(t,'কেয়ার')?3:has(t,'সহজ')?2:has(t,'বয়')?1:has(t,'প্রাক')?0:null;
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+ try{const {value}=await mammoth.convertToHtml({arrayBuffer:await f.arrayBuffer()});
+ const doc=new DOMParser().parseFromString(value,'text/html');let cur=null,col=null,out=[];
+ for(const el of doc.body.children){
+  if(el.tagName!='TABLE'){const v=level(nf(el.textContent));if(v!==null)cur=v;continue}
+  for(const tr of el.rows){const c=[...tr.cells].map(x=>nf(x.textContent));
+   const h={};c.forEach((t,i)=>{const k=has(t,'কোড')?'code':has(t,'মাস্টার','ক্রমিক')?'master':has(t,'মোবাইল')?'mobile':has(t,'লিঙ্গ')?'gender':has(t,'স্তর')?'level':has(t,'নাম')&&has(t,'শিক্ষক','কেয়ারটেকার')?'name':has(t,'কেন্দ্র','সেন্টার')?'center':has(t,'নাম')?'name':null;if(k&&!(k in h))h[k]=i});
+   const mi=c.findIndex(t=>has(t,'মাস্টার'));if(mi>=0)h.master=mi;
+   if('name' in h&&('mobile' in h||'center' in h)){col=h;if(has(c[h.name],'কেয়ারটেকার')&&!has(c[h.name],'শিক্ষক'))cur=3;continue}
+   if(!col)continue;const g=k=>c[col[k]]||'';if(!g('name'))continue;
+   const own=level(g('level'));
+   out.push({code:g('code'),master:g('master'),name:g('name'),center:g('center'),gender:g('gender'),mobile:g('mobile'),level:own??cur??+$('def').value,sel:false})}}
+ if(!out.length)return alert('তথ্য পাওয়া যায়নি। টেবিলের প্রথম সারিতে কোড, শিক্ষকের নাম, কেন্দ্রের নাম, মোবাইল লেখা আছে কি না দেখুন।');
+ if(data.length&&!confirm('আগের তালিকা বদলে নতুন তালিকা বসবে?'))return;
+ data=out;save();draw();alert(bn(out.length)+' জনের তথ্য ইম্পোর্ট হয়েছে। স্তর ঠিক আছে কি না দেখে নিন।')
+ }catch(err){alert('ফাইলটি পড়া যায়নি: '+err.message)}finally{e.target.value=''}};
+
+const gender=r=>{const g=nf(r.gender).toLowerCase();return has(g,'মহিলা','নারী','female')||g=='f'||g=='ম'?'f':has(g,'পুরুষ','male')||g=='m'||g=='পু'?'m':''};
+function codeOk(c){const t=en($('codes').value).trim();if(!t)return true;c=en(c).trim();
+ return t.split(/[,\s]+/).some(p=>{const m=p.match(/^(\d+)-(\d+)$/);return m?/^\d+$/.test(c)&&+c>=+m[1]&&+c<=+m[2]:p==c})}
+function model(){const month=S.title.replace('{মাস}',`${M[$('month').value]} - ${bn($('year').value)} খ্রি.`);
+ return groups().map((rows,i)=>rows.length&&{i,month,title:i==3?S.care:'কেন্দ্রের স্তর: '+S['l'+i],
+ cols:['ক্রম','মাস্টার কপির ক্রমিক নং',i==3?'কেয়ারটেকারের নাম':'শিক্ষকের নাম',i==3?'রিসোর্স সেন্টারের নাম':'কেন্দ্রের নাম ও পূর্ণ ঠিকানা',i==3?'মোবাইল নম্বর':'শিক্ষকের মোবাইল নম্বর','স্বাক্ষর'],
+ rows:rows.map((r,n)=>[bn(n+1),bn(r.master),r.name,r.center,bn(r.mobile),''])}).filter(Boolean)}
+const info=t=>[`উপজেলা: ${S.upz}`,`জেলা: ${S.dist}`,t.i==3?'কেয়ারটেকার':'কেন্দ্রের স্তর: '+S['l'+t.i]];
+
+function pages(){const st=$('stage');st.innerHTML='';let pg;
+ const add=()=>{pg=document.createElement('div');pg.className='page';st.append(pg)};
+ const W=[7,11,21,29,16,16];
+ model().forEach((t,n)=>{if(!n||S.brk=='1')add();
+  const head=!n?S.head.split('\n').map(x=>`<h3>${esc(x)}</h3>`).join('')+`<div class="tri">${info(t).map(x=>`<span>${esc(x)}</span>`).join('')}</div><p><b>${esc(t.month)}</b></p>`:`<h3><b>${esc(t.title)}</b></h3>`;
+  let body,blk;const start=h=>{blk=document.createElement('div');blk.innerHTML=h+`<table><colgroup>${W.map(w=>`<col style="width:${w}%">`).join('')}</colgroup><thead><tr>${t.cols.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody></tbody></table>`;pg.append(blk);body=blk.querySelector('tbody')};
+  start(head);
+  t.rows.forEach(r=>{const tr=document.createElement('tr');tr.innerHTML=r.map(x=>`<td>${esc(x)}</td>`).join('');body.append(tr);
+   if(pg.offsetHeight>1124&&(body.rows.length>1||pg.children.length>1)){tr.remove();let h='';if(!body.rows.length){h=head;blk.remove()}add();start(h);body.append(tr)}})});
+ return [...st.children]}
+function deliver(blob,name){const url=URL.createObjectURL(blob),out=$('out');out.innerHTML='';
+ const a=document.createElement('a');a.href=url;a.download=name;a.textContent='ডাউনলোড শুরু না হলে এখানে চাপুন';a.style.display='block';out.append(a);a.click();
+ const file=new File([blob],name,{type:blob.type});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){const b=document.createElement('button');b.className='big';b.textContent='ফাইলটি শেয়ার বা সেভ করুন';b.onclick=()=>navigator.share({files:[file]}).catch(()=>{});out.append(b)}
+ $('msg').textContent=name+' তৈরি হয়েছে।'}
+async function pdf(){const p=pages();if(!p.length)return alert('শীটে কোনো ব্যক্তি নেই');
+ await document.fonts.ready;const doc=new jspdf.jsPDF({unit:'mm',format:'a4'});
+ for(let i=0;i<p.length;i++){$('msg').textContent=`PDF তৈরি হচ্ছে: ${bn(i+1)}/${bn(p.length)}`;
+  const c=await html2canvas(p[i],{scale:2,backgroundColor:'#fff',windowWidth:1000});
+  const h=Math.min(297,c.height*210/c.width);if(i)doc.addPage();doc.addImage(c.toDataURL('image/jpeg',.92),'JPEG',0,0,210,h)}
+ deliver(doc.output('blob'),`upasthiti-${+$('month').value+1}-${$('year').value}.pdf`)}
+async function word(){const m=model();if(!m.length)return alert('শীটে কোনো ব্যক্তি নেই');
+ const D=docx,W=[700,1150,2150,3050,1700,1716],sum=10466,space={before:0,after:0,line:240};
+ const para=(text,o={})=>new D.Paragraph({alignment:o.a||'center',spacing:space,indent:{left:0,right:0},pageBreakBefore:!!o.br,tabStops:o.tabs,children:[new D.TextRun({text,bold:o.b,size:o.s||24,font:'SolaimanLipi'})]});
+ const table=t=>new D.Table({width:{size:sum,type:'dxa'},columnWidths:W,layout:'fixed',rows:[t.cols,...t.rows].map((r,j)=>new D.TableRow({tableHeader:!j,cantSplit:true,height:{value:j?560:400,rule:'atLeast'},children:r.map((x,k)=>new D.TableCell({width:{size:W[k],type:'dxa'},verticalAlign:'center',margins:{left:60,right:60},children:[para(x,{b:!j,s:22})]}))}))});
+ const body=[];m.forEach((t,n)=>{const br=n>0&&S.brk=='1';
+  if(!n){S.head.split('\n').forEach((x,j)=>body.push(para(x,{b:j<4,s:j==2?32:26})));
+   body.push(para(info(t).join('\t').replace(/^/,''),{a:'left',tabs:[{type:'center',position:sum/2},{type:'right',position:sum}]}),para(t.month,{b:true}))}
+  else{if(n&&!br)body.push(para(''));body.push(para(t.title,{b:true,s:28,br}))}
+  body.push(table(t))});
+ const file=new D.Document({sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:720,bottom:720,left:720,right:720}}},children:body}]});
+ deliver(await D.Packer.toBlob(file),`upasthiti-${+$('month').value+1}-${$('year').value}.docx`)}
+
+
+let mode='all',on=[1,1,1,1],cur=-1;
+$('def').innerHTML=L.map((x,i)=>`<option value="${i}">${x}</option>`).join('');
+const now=new Date();$('month').innerHTML=M.map((m,i)=>`<option value="${i}">${m}</option>`).join('');$('month').value=now.getMonth();$('year').value=now.getFullYear();
+$('counts').innerHTML=[0,1,2].map(i=>`<label>${L[i]}: পুরুষ<input type="number" min="0" id="m${i}"></label><label>${L[i]}: মহিলা<input type="number" min="0" id="f${i}"></label>`).join('')+'<label>কেয়ারটেকার<input type="number" min="0" id="c3"></label>';
+const take=(a,id)=>$(id).value===''?a:a.slice(0,Math.max(0,+$(id).value));
+function groups(){return L.map((_,i)=>{if(!on[i])return[];const a=data.filter(r=>r.level==i&&codeOk(r.code));
+ if(mode=='man')return a.filter(r=>r.sel);
+ if(i==3)return mode=='num'?take(a,'c3'):a;
+ if(mode=='num')return ['m','f'].flatMap(g=>take(a.filter(r=>gender(r)==g),g+i));
+ return mode=='all'?a:a.filter(r=>gender(r)==mode)})}
+const match=(r,q)=>en(nf([r.code,r.name,r.center,r.mobile].join(' '))).toLowerCase().includes(en(nf(q)).toLowerCase());
+const card=r=>`<span>${esc(r.name)}<small>${esc(r.code)} | ${esc(r.center)} | ${esc(r.mobile)}</small></span>`;
+function summary(){const t=data.filter(r=>r.level<3),c=a=>bn(a.length),g=(a,x)=>a.filter(r=>gender(r)==x);
+ const block=(n,a,sex)=>`<div class="box"><p>${n}</p><p class="num">${c(a)}</p>${sex?`<div class="meter"><i style="width:${a.length?g(a,'m').length/a.length*100:0}%"></i></div><p class="mut">পুরুষ ${c(g(a,'m'))} | মহিলা ${c(g(a,'f'))}${a.some(r=>!gender(r))?' | অজানা '+c(g(a,'')):''}</p>`:''}</div>`;
+ $('sum').innerHTML=block('মোট শিক্ষক',t,1)+'<div class="grid">'+[0,1,2].map(i=>block(L[i],t.filter(r=>r.level==i),1)).join('')+block('কেয়ারটেকার',data.filter(r=>r.level==3))+'</div>'+(data.length?'':'<div class="box">উপরের ৩-ডট মেনু থেকে ডেটা আপলোড করুন।</div>')}
+function draw(){summary();
+ $('stat').textContent=`শীটে নির্বাচিত ${bn(groups().flat().length)} জন`;
+ $('modes').innerHTML=[['all','সবাই'],['m','সকল পুরুষ'],['f','সকল মহিলা'],['num','কিছু পুরুষ, কিছু মহিলা'],['man','হাতে বাছাই']].map(([k,n])=>`<button data-m="${k}" class="${k==mode?'on':''}">${n}</button>`).join('');
+ $('lv').innerHTML=L.map((n,i)=>`<button data-v="${i}" class="${on[i]?'on':''}">${n}</button>`).join('');
+ $('numbox').hidden=mode!='num';$('manbox').hidden=mode!='man';
+ $('list').innerHTML=data.map((r,i)=>match(r,$('q').value)?`<label class="row"><input type="checkbox" data-s="${i}" ${r.sel?'checked':''}>${card(r)}</label>`:'').join('');
+ $('all').innerHTML=data.map((r,i)=>match(r,$('q2').value)?`<div class="row">${card(r)}<button data-e="${i}">সম্পাদনা</button></div>`:'').join('');
+ if($('exp').classList.contains('on'))preview()}
+function preview(){const p=pages();$('prev').innerHTML=p.map(x=>x.outerHTML).join('')||'<div class="box">নির্বাচিত কেউ নেই।</div>';
+ $('prev').querySelectorAll('.page').forEach(x=>x.style.zoom=Math.min(1,$('prev').clientWidth/794))}
+function show(t){$('menu').classList.remove('open');document.querySelectorAll('section,nav button').forEach(x=>x.classList.toggle('on',x.id==t||x.dataset.t==t));scrollTo(0,0);draw()}
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>show(b.dataset.t));
+const dark=v=>{document.documentElement.classList.toggle('dark',v);try{localStorage.setItem('as_dark',v?1:'')}catch(e){}};
+try{dark(!!localStorage.getItem('as_dark'))}catch(e){}
+$('theme').onclick=()=>dark(!document.documentElement.classList.contains('dark'));
+$('dots').onclick=()=>$('menu').classList.toggle('open');
+$('modes').onclick=e=>{const k=e.target.dataset.m;if(k){mode=k;draw()}};
+$('lv').onclick=e=>{const i=e.target.dataset.v;if(i){on[i]=!on[i];draw()}};
+['codes','counts','q','q2','month','year'].forEach(i=>$(i).oninput=draw);
+$('manbox').onclick=e=>{const p=e.target.dataset.p;if(!p)return;data.forEach(r=>{if(p=='0')r.sel=false;else if(p=='v'?match(r,$('q').value):r.level<3&&gender(r)==p)r.sel=true});save();draw()};
+$('list').onchange=e=>{data[e.target.dataset.s].sel=e.target.checked;save();draw()};
+const FIELDS={code:'কোড',master:'মাস্টার কপির ক্রমিক নং',name:'নাম',center:'কেন্দ্র / রিসোর্স সেন্টার',mobile:'মোবাইল',gender:'লিঙ্গ (পুরুষ / মহিলা)'};
+function edit(i){cur=i;const r=data[i]||{level:0};$('ef').innerHTML=Object.entries(FIELDS).map(([k,n])=>`<label>${n}<input id="e_${k}" value="${esc(r[k]||'')}"></label>`).join('')+`<label>স্তর<select id="e_level">${L.map((x,j)=>`<option value="${j}" ${j==r.level?'selected':''}>${x}</option>`).join('')}</select></label>`;$('ed').showModal()}
+$('all').onclick=e=>{const b=e.target.closest('[data-e]');if(b)edit(+b.dataset.e)};
+$('add').onclick=()=>edit(-1);$('no').onclick=()=>$('ed').close();
+$('ok').onclick=()=>{const r={...(data[cur]||{sel:false}),level:+$('e_level').value};for(const k in FIELDS)r[k]=$('e_'+k).value.trim();if(!r.name)return alert('নাম লিখুন');cur<0?data.push(r):data[cur]=r;save();$('ed').close();draw()};
+$('del').onclick=()=>{if(cur>=0&&confirm('এই তথ্য মুছবেন?')){data.splice(cur,1);save();draw()}$('ed').close()};
+$('wipe').onclick=()=>{if(confirm('সব তথ্য মুছবেন?')){data=[];save();draw()}};
+$('bak').onclick=()=>{show('exp');deliver(new Blob([JSON.stringify({data,S})],{type:'application/json'}),'upasthiti-backup.json')};
+$('res').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!Array.isArray(j.data))throw 0;if(!confirm('বর্তমান তথ্য বদলে যাবে। চালিয়ে যাবেন?'))return;data=j.data;S=Object.assign(S,j.S);save();location.reload()}catch(x){alert('ব্যাকআপ ফাইলটি সঠিক নয়')}};
+function excel(){const m=model();if(!m.length)return alert('শীটে কোনো ব্যক্তি নেই');const wb=XLSX.utils.book_new();
+ m.forEach((t,n)=>{const ws=XLSX.utils.aoa_to_sheet([...(n?[]:S.head.split('\n').map(x=>[x]).concat([info(t),[t.month]])),[t.title],t.cols,...t.rows]);ws['!cols']=[6,14,26,40,18,18].map(wch=>({wch}));XLSX.utils.book_append_sheet(wb,ws,['প্রাক-প্রাথমিক','বয়স্ক কুরআন','সহজ কুরআন','কেয়ারটেকার'][t.i])});
+ deliver(new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),`upasthiti-${+$('month').value+1}-${$('year').value}.xlsx`)}
+const fail=e=>{$('msg').textContent='তৈরি হয়নি। ইন্টারনেট সংযোগ দেখুন। ('+e.message+')'};
+$('pdf').onclick=()=>pdf().catch(fail);$('dl').onclick=()=>word().catch(fail);
+$('xl').onclick=()=>{try{excel()}catch(e){fail(e)}};
+$('pr').onclick=()=>{if(!pages().length)return alert('শীটে কোনো ব্যক্তি নেই');print()};
+draw();
+</script></body></html>
